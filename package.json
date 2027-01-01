@@ -1,0 +1,35 @@
+{
+  "name": "fieldops",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Field-service operations platform: technician phone app, dispatcher web console and shared API.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/mobile",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup:api": "uv sync --directory apps/api",
+    "dev": "concurrently --names api,web --prefix-colors green,cyan --kill-others-on-fail npm:dev:api npm:dev:web",
+    "dev:api": "uv run --directory apps/api uvicorn --factory fieldops_api.main:create_app --reload --reload-dir src --port 8000",
+    "dev:api:phone": "npm run dev:api -- --host 0.0.0.0",
+    "dev:web": "npm run dev --workspace @fieldops/web",
+    "dev:mobile": "npm run start --workspace @fieldops/mobile",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:deploy": "uv run --directory apps/api alembic upgrade head",
+    "lint": "npm run lint:api && npm run lint --workspaces --if-present",
+    "lint:api": "uv run --directory apps/api ruff check . && uv run --directory apps/api ruff format --check .",
+    "typecheck": "npm run typecheck:api && npm run typecheck --workspaces --if-present",
+    "typecheck:api": "uv run --directory apps/api mypy",
+    "test": "npm run test:api && npm run test --workspaces --if-present",
+    "test:api": "uv run --directory apps/api pytest",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
