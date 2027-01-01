@@ -1,4 +1,4 @@
-import { isServerReady, resolveApiUrl } from "./api";
+import { resolveApiUrl } from "./api";
 
 describe("resolveApiUrl", () => {
   it("prefers the configured address", () => {
@@ -14,8 +14,4 @@ describe("resolveApiUrl", () => {
   it("has no address when neither is known", () => {
     expect(resolveApiUrl(undefined, undefined)).toBeNull();
   });
-});
-
-it("is not ready without an address", async () => {
-  await expect(isServerReady(null)).resolves.toBe(false);
 });

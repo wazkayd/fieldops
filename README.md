@@ -3,7 +3,7 @@
 A field-service operations platform: a phone app for technicians, a web console for dispatchers and one shared API.
 It is a portfolio project. People, jobs, places and figures are fictional.
 
-**Status:** foundation only. The three parts start, share one visual style and report whether the server and database are running. Sign-in, jobs, offline work and photo evidence are not built yet.
+**Status:** sign-in and roles. People sign in to the web console or the phone app, administrators manage the team, and every account change is recorded. Jobs, offline work and photo evidence are not built yet.
 
 ## Stack
 
@@ -24,6 +24,7 @@ apps/
   mobile/         Technician phone app
   web/            Dispatcher console
 packages/
+  api-types/      TypeScript types generated from the API, used by both apps
   design-tokens/  Colours, spacing and text sizes shared by both apps
 ```
 
@@ -37,10 +38,13 @@ npm run setup:api                        # install the API's Python packages
 cp apps/api/.env.example apps/api/.env
 npm run db:up                            # PostgreSQL in Docker, on port 5434
 npm run db:deploy                        # apply database migrations
+npm run db:seed                          # create the demo accounts
 npm run dev                              # API on :8000, web console on :3010
 ```
 
 The web console is at `http://localhost:3010` and the API's own documentation at `http://localhost:8000/docs`.
+
+Seeding creates an administrator (`admin@fieldops.test`), a dispatcher (`dispatcher@fieldops.test`) and four technicians (for example `tunde@fieldops.test`). Their passwords are the `SEED_` values in `apps/api/.env`. The example passwords are public, so seeding refuses them when `ENVIRONMENT=production`. Running it again leaves existing accounts alone.
 
 ### On a phone
 
@@ -60,6 +64,7 @@ The phone and the computer must be on the same Wi-Fi network.
 | `npm run typecheck` | Type checks in every part |
 | `npm run test` | All tests. The API tests need the local database running |
 | `npm run build` | Production web build and phone app bundles |
+| `npm run api:types` | Regenerate the apps' types after changing the API. A test fails if this is forgotten |
 | `npm run db:down` | Stop the local database |
 
 API tests create and use a separate `fieldops_test` database, so they never touch development data.
@@ -79,6 +84,22 @@ Check the API:
 | Expo version | 58, the version in the App Store's Expo Go, so the app can be tried on an iPhone without a paid Apple account |
 | Map | Illustrative only. No live tracking. |
 | Payments | None |
+
+## Sign-in and roles
+
+| Concern | Approach |
+|---|---|
+| Roles | Technician, dispatcher and administrator. The API reads the role from the database on every request, so a change applies at once. |
+| Who can do what | Administrators manage accounts and read the change history. Everyone can change their own password in the web console. Hiding a menu link is only a courtesy: the API makes the decision. |
+| Passwords | Stored as Argon2id hashes, at least 12 characters. A wrong password, an unknown email and an inactive account all get the same answer. |
+| Guessing | Five failed attempts per account from one address, 30 from one address, or 50 per account from anywhere, then a wait of up to 15 minutes. Counted in memory, which suits one API process. |
+| Web sessions | A random token in a cookie that page scripts cannot read, for 7 days. Changes sent from any other website are refused. |
+| Phone sessions | A random token in the phone's encrypted storage, for 30 days. Without signal the person stays signed in, and the app checks with the server when it is next opened with signal. |
+| Ending sessions | The server keeps only a hash of each token and deletes it at sign-out. Deactivating someone or resetting their password signs them out everywhere. |
+| Administrators | They cannot demote or deactivate themselves, so there is always at least one. |
+| Change history | Saved together with the change it describes, and never includes passwords. |
+
+Behind a hosting provider, set `TRUSTED_PROXIES` to the number of proxies in front of the API, so that attempts are counted per visitor.
 
 ## Secrets
 

@@ -21,6 +21,8 @@
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:deploy": "uv run --directory apps/api alembic upgrade head",
+    "db:seed": "uv run --directory apps/api python -m fieldops_api.seed",
+    "api:types": "uv run --directory apps/api python -m fieldops_api.openapi && npm run generate --workspace @fieldops/api-types",
     "lint": "npm run lint:api && npm run lint --workspaces --if-present",
     "lint:api": "uv run --directory apps/api ruff check . && uv run --directory apps/api ruff format --check .",
     "typecheck": "npm run typecheck:api && npm run typecheck --workspaces --if-present",

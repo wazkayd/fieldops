@@ -5,7 +5,7 @@ const API_URL = process.env.API_URL ?? "http://localhost:8000";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  transpilePackages: ["@fieldops/design-tokens"],
+  transpilePackages: ["@fieldops/api-types", "@fieldops/design-tokens"],
 
   /**
    * The browser only talks to this site; `/api/*` is forwarded to the API server.

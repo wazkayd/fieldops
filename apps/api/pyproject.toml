@@ -5,6 +5,7 @@ description = "FieldOps REST API: one modular service shared by the phone app an
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "alembic>=1.16",
+  "argon2-cffi>=25.1.0",
   "fastapi>=0.170",
   "psycopg[binary]>=3.2",
   "pydantic-settings>=2.10",
@@ -38,7 +39,7 @@ line-length = 100
 select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S101"] # pytest checks results with plain assert
+"tests/*" = ["S101", "S105"] # plain assert, and made-up passwords
 
 [tool.mypy]
 strict = true

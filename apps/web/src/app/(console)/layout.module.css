@@ -1,0 +1,44 @@
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 70rem;
+  padding: var(--space-xxl);
+}
+
+.standalone {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 12vh var(--space-lg);
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  padding: var(--space-md);
+  background: var(--color-surface);
+}
+
+.skip:focus {
+  z-index: 1;
+  top: var(--space-sm);
+  left: var(--space-sm);
+}
+
+@media (max-width: 50rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .main {
+    padding: var(--space-xl) var(--space-lg);
+  }
+}

@@ -1,0 +1,30 @@
+.main {
+  display: grid;
+  gap: var(--space-xl);
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 12vh var(--space-lg) var(--space-xxl);
+}
+
+.brand {
+  color: var(--color-primary);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  line-height: 1.2;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}

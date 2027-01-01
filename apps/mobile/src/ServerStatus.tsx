@@ -1,9 +1,10 @@
-import { colors, fontSize, minTouchTarget, radius, spacing } from "@fieldops/design-tokens";
+import { colors, fontSize, radius, spacing } from "@fieldops/design-tokens";
 import { CircleCheck, LoaderCircle, TriangleAlert } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { isServerReady } from "./api";
 import { fonts } from "./fonts";
+import { Button } from "./ui";
 
 type State = "checking" | "ready" | "unavailable";
 
@@ -53,15 +54,7 @@ export function ServerStatus() {
         <Icon size={22} color={color} />
         <Text style={[styles.message, { color }]}>{message}</Text>
       </View>
-      {state === "unavailable" && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={retry}
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.buttonText}>Try again</Text>
-        </Pressable>
-      )}
+      {state === "unavailable" && <Button label="Try again" onPress={retry} />}
     </View>
   );
 }
@@ -76,13 +69,4 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   message: { flex: 1, fontFamily: fonts.semibold, fontSize: fontSize.body },
-  button: {
-    minHeight: minTouchTarget,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.sm,
-    backgroundColor: colors.primary,
-  },
-  buttonPressed: { backgroundColor: colors.primaryDark },
-  buttonText: { color: colors.onPrimary, fontFamily: fonts.semibold, fontSize: fontSize.body },
 });
