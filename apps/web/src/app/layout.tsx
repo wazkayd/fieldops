@@ -7,7 +7,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "FieldOps",
+  title: { default: "FieldOps", template: "%s · FieldOps" },
+  // A private workspace: keep it out of search results.
+  robots: { index: false, follow: false },
   description: "Assign, dispatch and track field work. A portfolio project with fictional data.",
 };
 
