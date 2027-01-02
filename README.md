@@ -5,6 +5,12 @@ It is a portfolio project. People, jobs, places and figures are fictional.
 
 **Status:** sign-in and roles. People sign in to the web console or the phone app, administrators manage the team, and every account change is recorded. Jobs, offline work and photo evidence are not built yet.
 
+## Specifications
+
+- [Project specification](docs/FIELDOPS_PROJECT_SPEC.md): what FieldOps does, job statuses, permissions, offline rules and stages
+- [Design specification](docs/FIELDOPS_DESIGN_SPEC.md): what people see and how they interact with it
+- [Image assets](docs/FIELDOPS_IMAGE_ASSETS.md): where pictures come from
+
 ## Stack
 
 | Area | Choice |
@@ -26,6 +32,7 @@ apps/
 packages/
   api-types/      TypeScript types generated from the API, used by both apps
   design-tokens/  Colours, spacing and text sizes shared by both apps
+docs/             Specifications
 ```
 
 ## Run it locally
