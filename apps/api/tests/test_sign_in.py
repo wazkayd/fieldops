@@ -98,6 +98,19 @@ def test_guessing_from_many_addresses_is_stopped(test_database_url: str, add_use
     assert answers == [401] * 50 + [429]
 
 
+def test_a_database_outage_is_explained_and_does_not_use_up_attempts() -> None:
+    settings = Settings(
+        environment="test", database_url=SecretStr("postgresql://nobody:x@127.0.0.1:1/none")
+    )
+    with TestClient(create_app(settings)) as client:
+        for _ in range(6):
+            response = client.post(
+                "/auth/sign-in", json={"email": "admin@fieldops.test", "password": "anything"}
+            )
+            assert response.status_code == 503
+            assert "cannot reach its database" in response.json()["detail"]
+
+
 def test_signing_out_twice_is_not_an_error(
     client: TestClient, add_user: AddUser, sign_in: SignIn
 ) -> None:

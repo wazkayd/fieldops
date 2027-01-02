@@ -37,12 +37,14 @@ npm install
 npm run setup:api                        # install the API's Python packages
 cp apps/api/.env.example apps/api/.env
 npm run db:up                            # PostgreSQL in Docker, on port 5434
-npm run db:deploy                        # apply database migrations
+npm run db:deploy                        # create the tables
 npm run db:seed                          # create the demo accounts
 npm run dev                              # API on :8000, web console on :3010
 ```
 
 The web console is at `http://localhost:3010` and the API's own documentation at `http://localhost:8000/docs`.
+
+After this first setup, `npm run dev` is enough. It starts the database and applies new migrations itself, but Docker Desktop must be open. Website changes appear at once; after changing the API, stop it with Ctrl+C and run it again. (Automatic API restarts are off because on Windows they also stop the website.)
 
 Seeding creates an administrator (`admin@fieldops.test`), a dispatcher (`dispatcher@fieldops.test`) and four technicians (for example `tunde@fieldops.test`). Their passwords are the `SEED_` values in `apps/api/.env`. The example passwords are public, so seeding refuses them when `ENVIRONMENT=production`. Running it again leaves existing accounts alone.
 
@@ -59,7 +61,7 @@ The phone and the computer must be on the same Wi-Fi network.
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the API and web console |
+| `npm run dev` | Start the database, API and web console |
 | `npm run lint` | Style and mistake checks in every part |
 | `npm run typecheck` | Type checks in every part |
 | `npm run test` | All tests. The API tests need the local database running |

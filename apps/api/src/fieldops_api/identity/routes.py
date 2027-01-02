@@ -66,6 +66,8 @@ def client_address(request: Request, settings: Settings) -> str:
 def _check_credentials(
     request: Request, db: Session, settings: Settings, credentials: Credentials
 ) -> User:
+    # Looked up first, so that attempts made while the database is down do not count.
+    user = db.scalar(select(User).where(User.email == credentials.email))
     address = client_address(request, settings)
     limits: list[tuple[Throttle, str]] = [
         (request.app.state.account_throttle, f"{address} {credentials.email}"),
@@ -75,7 +77,6 @@ def _check_credentials(
     if not all(throttle.attempt(key) for throttle, key in limits):
         raise HTTPException(429, "Too many attempts. Wait 15 minutes and try again.")
 
-    user = db.scalar(select(User).where(User.email == credentials.email))
     valid = verify_password(user.password_hash if user else None, credentials.password)
     if user is None or not valid or not user.is_active:
         # One answer for every case, so it does not reveal who has an account.

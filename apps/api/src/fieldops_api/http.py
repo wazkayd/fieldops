@@ -1,11 +1,15 @@
 """Rules every request and response follows."""
 
+import logging
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy.exc import OperationalError
+
+logger = logging.getLogger("uvicorn.error")
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
@@ -29,8 +33,21 @@ def validation_problem(_: Request, error: Exception) -> JSONResponse:
     )
 
 
+def database_problem(_: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, OperationalError)  # noqa: S101
+    # Only the driver's own message: SQLAlchemy's also lists the values that were sent.
+    logger.error("The database could not be used: %s", error.orig)
+    return JSONResponse(
+        Problem(
+            detail="FieldOps cannot reach its database. Please try again in a few minutes."
+        ).model_dump(),
+        503,
+    )
+
+
 def install_http_rules(app: FastAPI, web_origin: str) -> None:
     app.add_exception_handler(RequestValidationError, validation_problem)
+    app.add_exception_handler(OperationalError, database_problem)
 
     @app.middleware("http")
     async def protect(

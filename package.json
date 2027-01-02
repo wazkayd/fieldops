@@ -13,8 +13,10 @@
   ],
   "scripts": {
     "setup:api": "uv sync --directory apps/api",
+    "predev": "npm run db:up && npm run db:deploy",
     "dev": "concurrently --names api,web --prefix-colors green,cyan --kill-others-on-fail npm:dev:api npm:dev:web",
-    "dev:api": "uv run --directory apps/api uvicorn --factory fieldops_api.main:create_app --reload --reload-dir src --port 8000",
+    "dev:api": "uv run --directory apps/api uvicorn --factory fieldops_api.main:create_app --port 8000",
+    "predev:api:phone": "npm run predev",
     "dev:api:phone": "npm run dev:api -- --host 0.0.0.0",
     "dev:web": "npm run dev --workspace @fieldops/web",
     "dev:mobile": "npm run start --workspace @fieldops/mobile",
